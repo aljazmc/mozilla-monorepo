@@ -1,5 +1,11 @@
 # mozilla-monorepo
 
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![Firefox: 142+](https://img.shields.io/badge/Firefox-142%2B-ff7139?logo=firefoxbrowser&logoColor=white)](https://www.mozilla.org/firefox/)
+[![Manifest: V3](https://img.shields.io/badge/manifest-V3-0a7bbb)](https://developer.mozilla.org/en-US/docs/Mozilla/Add-ons/WebExtensions/manifest.json)
+[![web-ext: 10](https://img.shields.io/badge/web--ext-10-20123a?logo=mozilla&logoColor=white)](https://github.com/mozilla/web-ext)
+[![CI: local, act](https://img.shields.io/badge/CI-local%2C%20act-6b4fbb?logo=githubactions&logoColor=white)](#ci)
+
 Firefox extensions, one Yarn 4 workspace an extension in `packages/`, written in TypeScript, bundled with esbuild and checked and packed with Mozilla's [web-ext](https://github.com/mozilla/web-ext).
 
 | Package                 | Extension                                                                 |
