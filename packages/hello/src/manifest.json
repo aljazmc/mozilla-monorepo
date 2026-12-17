@@ -1,0 +1,24 @@
+{
+    "manifest_version": 3,
+    "name": "Hello",
+    "version": "0.0.1",
+    "description": "Says hello from mozilla-monorepo.",
+    "icons": {
+        "48": "icon.svg",
+        "96": "icon.svg"
+    },
+    "action": {
+        "default_title": "Hello",
+        "default_popup": "popup.html",
+        "default_icon": "icon.svg"
+    },
+    "browser_specific_settings": {
+        "gecko": {
+            "id": "hello@aljazmc",
+            "strict_min_version": "142.0",
+            "data_collection_permissions": {
+                "required": ["none"]
+            }
+        }
+    }
+}

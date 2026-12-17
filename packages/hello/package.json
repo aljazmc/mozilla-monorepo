@@ -1,0 +1,23 @@
+{
+    "name": "@aljazmc/hello",
+    "version": "0.0.0",
+    "description": "A Firefox extension whose popup says hello, the template for new extensions",
+    "author": "aljazmc",
+    "license": "MIT",
+    "private": true,
+    "type": "module",
+    "repository": {
+        "type": "git",
+        "url": "https://github.com/aljazmc/mozilla-monorepo.git",
+        "directory": "packages/hello"
+    },
+    "devDependencies": {
+        "@types/firefox-webext-browser": "^143.0.1"
+    },
+    "scripts": {
+        "build": "esbuild src/manifest.json src/popup.html src/popup.css src/icon.svg src/popup.ts --bundle --minify --loader:.json=copy --loader:.html=copy --loader:.svg=copy --format=esm --target=firefox142 --outdir=dist",
+        "web-ext:lint": "web-ext lint --source-dir=dist",
+        "web-ext:pack": "web-ext build --source-dir=dist --overwrite-dest",
+        "web-ext:run": "web-ext run --source-dir=dist"
+    }
+}
