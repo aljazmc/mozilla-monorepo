@@ -1,0 +1,17 @@
+# Node and Yarn of ./project.sh, in aljazmc/node-debian as in the CI, on the
+# repository as it is on the host: the files it writes are the host user's.
+
+name: mozilla-monorepo
+
+services:
+    node:
+        image: aljazmc/node-debian:26.15.0-20261217
+        user: "${HOST_UID:-1000}:${HOST_GID:-1000}"
+        working_dir: /w
+        environment:
+            HOME: /tmp
+            # the packages, in .yarn/cache of the repository, as HOME is gone
+            # with the container
+            YARN_ENABLE_GLOBAL_CACHE: "false"
+        volumes:
+            - .:/w

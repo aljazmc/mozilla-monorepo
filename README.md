@@ -14,20 +14,22 @@ Firefox extensions, one Yarn 4 workspace an extension in `packages/`, written in
 
 ## Running things
 
-Node and Yarn run in Docker, nothing is installed on the host:
+Node and Yarn run in Docker, in [`aljazmc/node-debian`](https://hub.docker.com/r/aljazmc/node-debian), the image of the CI, nothing is installed on the host:
 
 ```sh
-docker run --rm -it -u "$(id -u):$(id -g)" -v "$PWD:/w" -w /w aljazmc/node-debian:26.15.0-20261217 bash
-yarn install
-yarn l:all         # lint and check the formatting
-yarn lw:all        # write the fixes
-yarn ct:all        # check the types
-yarn b:all         # build every extension into packages/<name>/dist/
-yarn wl:all        # lint the builds with web-ext
-yarn wp:all        # pack them into packages/<name>/web-ext-artifacts/<name>-<version>.zip
+./project.sh install        # install the packages
+./project.sh check          # lint, check the formatting and the types
+./project.sh fix            # write the fixes of the linter and the formatter
+./project.sh build          # build, lint with web-ext and pack every extension:
+                            # packages/<name>/web-ext-artifacts/<name>-<version>.zip
+./project.sh watch hello    # rebuild packages/hello/dist/ on every change, until Ctrl-C
+./project.sh yarn <args>    # any yarn command, e.g. ./project.sh yarn wl:hello
+./project.sh shell          # a shell in the container
 ```
 
-To try an extension, open `about:debugging#/runtime/this-firefox` in Firefox, choose _Load Temporary Add-on…_ and pick `packages/<name>/dist/manifest.json`.
+`docker-compose.yml` runs them as the host user on the repository, and keeps the packages in `.yarn/cache`.
+
+To try an extension, run `./project.sh watch <name>`, open `about:debugging#/runtime/this-firefox` in Firefox, choose _Load Temporary Add-on…_ and pick `packages/<name>/dist/manifest.json`; _Reload_ there picks up a rebuild. A new extension adds its `w:<name>` script to the root `package.json`, like `w:hello`.
 
 ## CI
 

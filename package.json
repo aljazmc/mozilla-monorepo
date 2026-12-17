@@ -37,6 +37,7 @@
         "ct:hello": "tsc -b packages/hello",
         "l:all": "lintero && formatero",
         "lw:all": "lintero --write && formatero --write",
+        "w:hello": "yarn workspace @aljazmc/hello run build --watch=forever",
         "wl:all": "yarn workspaces foreach -A run web-ext:lint",
         "wl:hello": "yarn workspace @aljazmc/hello run web-ext:lint",
         "wp:all": "yarn workspaces foreach -A run web-ext:pack",
