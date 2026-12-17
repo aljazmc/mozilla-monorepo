@@ -11,7 +11,7 @@ Firefox extensions, one Yarn 4 workspace an extension in `packages/`, written in
 Node and Yarn run in Docker, nothing is installed on the host:
 
 ```sh
-docker run --rm -it -u "$(id -u):$(id -g)" -v "$PWD:/w" -w /w aljazmc/node-debian:26.13.1-20261214 bash
+docker run --rm -it -u "$(id -u):$(id -g)" -v "$PWD:/w" -w /w aljazmc/node-debian:26.15.0-20261217 bash
 yarn install
 yarn l:all         # lint and check the formatting
 yarn lw:all        # write the fixes

@@ -1,5 +1,5 @@
 -W .github/act/ci.yml
--P node=aljazmc/node-debian:26.13.1-20261214
+-P node=aljazmc/node-debian:26.15.0-20261217
 --pull=false
 --detect-event
 --container-options -v mozilla-monorepo-ci:/ci
