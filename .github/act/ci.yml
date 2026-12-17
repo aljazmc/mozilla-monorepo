@@ -1,0 +1,43 @@
+name: CI mozilla-monorepo
+
+on: workflow_dispatch
+
+permissions:
+    contents: read
+
+jobs:
+    lint:
+        if: github.actor == 'nektos/act'
+        runs-on: node
+        timeout-minutes: 10
+        steps:
+            - uses: actions/checkout@v7
+            - run: yarn install --no-immutable
+            - run: yarn l:all
+            - run: yarn ct:all
+
+    build:
+        needs: lint
+        if: github.actor == 'nektos/act'
+        runs-on: node
+        timeout-minutes: 20
+        steps:
+            - uses: actions/checkout@v7
+            - name: Take over /ci
+              run: |
+                  sudo chown "$(id -u):$(id -g)" /ci
+                  rm -rf /ci/build
+                  mkdir -p /ci/build
+
+            - run: yarn install --no-immutable
+
+            - name: Build, lint and pack the extensions
+              run: |
+                  yarn b:all
+                  yarn wl:all
+                  yarn wp:all
+                  for extension in packages/*/; do
+                      extension=$(basename "$extension")
+                      ls "packages/$extension/web-ext-artifacts/"*.zip
+                      cp -v "packages/$extension/web-ext-artifacts/"*.zip /ci/build/
+                  done
