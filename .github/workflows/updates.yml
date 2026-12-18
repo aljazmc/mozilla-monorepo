@@ -1,0 +1,27 @@
+# Commented out until the accounts are ready: remove the "# " at the start of every line to enable it.
+#
+# # On GitHub, every Monday: fails if a package has a known vulnerability or a newer version.
+# name: Updates
+#
+# on:
+#     schedule:
+#         - cron: "0 6 * * 1"
+#     workflow_dispatch:
+#
+# permissions:
+#     contents: read
+#
+# jobs:
+#     packages:
+#         runs-on: ubuntu-latest
+#         container:
+#             image: aljazmc/node-debian:26.15.0-20261217
+#             options: --user root
+#         timeout-minutes: 10
+#         steps:
+#             - uses: actions/checkout@v7
+#             - run: yarn install --no-immutable
+#             - name: Known vulnerabilities
+#               run: yarn npm audit --all --recursive
+#             - name: Newer versions, of the root and of every extension
+#               run: yarn dlx npm-check-updates --root --workspaces --errorLevel 2

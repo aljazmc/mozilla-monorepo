@@ -1,0 +1,35 @@
+# Commented out until the accounts are ready: remove the "# " at the start of every line to enable it.
+#
+# # On GitHub: lints, checks the types, builds, lints with web-ext and packs every extension, on
+# # each push to main and each pull request. The same as .github/act/ci.yml, which runs locally with act.
+# name: CI
+#
+# on:
+#     push:
+#         branches: [main]
+#     pull_request:
+#
+# permissions:
+#     contents: read
+#
+# jobs:
+#     check:
+#         runs-on: ubuntu-latest
+#         container:
+#             image: aljazmc/node-debian:26.15.0-20261217
+#             # the checkout belongs to the user of the runner, and root of the container may write to it
+#             options: --user root
+#         timeout-minutes: 20
+#         steps:
+#             - uses: actions/checkout@v7
+#             - run: yarn install --no-immutable
+#             - name: Lint and check the formatting
+#               run: yarn l:all
+#             - name: Check the types
+#               run: yarn ct:all
+#             - name: Build, lint with web-ext and pack the extensions
+#               run: |
+#                   yarn b:all
+#                   yarn wl:all
+#                   yarn wp:all
+#                   ls packages/*/web-ext-artifacts/*.zip

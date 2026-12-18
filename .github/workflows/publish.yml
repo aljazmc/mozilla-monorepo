@@ -1,0 +1,75 @@
+# Commented out until the accounts are ready: remove the "# " at the start of every line to enable it.
+#
+# # On GitHub, by hand (Actions → Publish → Run workflow): submits one extension to
+# # addons.mozilla.org for public listing, with web-ext sign
+# # (https://extensionworkshop.com/documentation/develop/web-ext-command-reference/#web-ext-sign).
+# # A reviewer of Mozilla approves it later; the workflow doesn't wait for that.
+# #
+# # Once, before the first run:
+# #   1. Make API credentials at https://addons.mozilla.org/en-US/developers/addon/api/key/ and save
+# #      the JWT issuer as the secret AMO_API_KEY and the JWT secret as AMO_API_SECRET, in the
+# #      repository (Settings → Secrets and variables → Actions).
+# #   2. Give the extension a version that AMO doesn't have yet, in src/manifest.json. Its
+# #      browser_specific_settings.gecko has the id and data_collection_permissions that AMO requires.
+# #
+# # The extension is bundled and minified by esbuild, so the source code goes along for the
+# # reviewers, with README.md of the repository as the build instructions.
+# name: Publish
+#
+# on:
+#     workflow_dispatch:
+#         inputs:
+#             extension:
+#                 description: The extension, a folder in packages/
+#                 required: true
+#                 default: hello
+#
+# permissions:
+#     contents: read
+#
+# # one publication at a time
+# concurrency: publish
+#
+# jobs:
+#     amo:
+#         runs-on: ubuntu-latest
+#         container:
+#             image: aljazmc/node-debian:26.15.0-20261217
+#             options: --user root
+#         timeout-minutes: 30
+#         env:
+#             EXTENSION: ${{ inputs.extension }}
+#         steps:
+#             - uses: actions/checkout@v7
+#             - run: yarn install --no-immutable
+#             - run: yarn l:all
+#             - run: yarn ct:all
+#             - name: Build and lint the extension
+#               run: |
+#                   test -f "packages/$EXTENSION/package.json"
+#                   yarn workspace "@aljazmc/$EXTENSION" run build
+#                   yarn workspace "@aljazmc/$EXTENSION" run web-ext:lint
+#             - name: Pack the source code for the reviewers
+#               run: git -c safe.directory="$PWD" archive --format=zip --output "$RUNNER_TEMP/source.zip" HEAD
+#             - name: Write the listing, which the first listed version needs and later ones ignore
+#               run: |
+#                   node -e '
+#                       const manifest = require("./packages/" + process.env.EXTENSION + "/src/manifest.json");
+#                       const listing = {
+#                           summary: { "en-US": manifest.description },
+#                           categories: ["other"],
+#                           version: { license: "MIT" },
+#                       };
+#                       require("fs").writeFileSync(process.argv[1], JSON.stringify(listing, null, 4));
+#                   ' "$RUNNER_TEMP/amo-metadata.json"
+#             - name: Submit it for signing and listing
+#               env:
+#                   WEB_EXT_API_KEY: ${{ secrets.AMO_API_KEY }}
+#                   WEB_EXT_API_SECRET: ${{ secrets.AMO_API_SECRET }}
+#               run: |
+#                   yarn web-ext sign --channel listed \
+#                       --source-dir "packages/$EXTENSION/dist" \
+#                       --artifacts-dir "packages/$EXTENSION/web-ext-artifacts" \
+#                       --amo-metadata "$RUNNER_TEMP/amo-metadata.json" \
+#                       --upload-source-code "$RUNNER_TEMP/source.zip" \
+#                       --approval-timeout 0
