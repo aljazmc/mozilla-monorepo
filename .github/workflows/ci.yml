@@ -1,7 +1,8 @@
 # Only the job scripts, ruff and ShellCheck, runs for now: remove the "# " at the start of the other lines to enable the rest.
 #
 # On GitHub: lints, checks the types, builds, lints with web-ext and packs every extension, on
-# each push to main and each pull request. The same as .github/act/ci.yml, which runs locally with act.
+# each push to main and each pull request, on GitHub's ubuntu-latest with the tools installed there.
+# The same as .github/act/ci.yml, which runs locally with act in aljazmc/node-debian.
 name: CI
 
 on:
@@ -16,26 +17,29 @@ jobs:
     # the Python scripts that make assets, and the shell scripts: no account needed
     scripts:
         runs-on: ubuntu-latest
-        container:
-            image: aljazmc/actions-debian:13.8-20261217
-            # the checkout belongs to the user of the runner, and root of the container may write to it
-            options: --user root
         timeout-minutes: 10
         steps:
             - uses: actions/checkout@v7
+            # ShellCheck comes with the runner
+            - name: Install Ruff
+              run: pipx install ruff==0.17.7
             - run: ruff check
             - run: ruff format --check
             - run: shellcheck project.sh
 #
 #     check:
 #         runs-on: ubuntu-latest
-#         container:
-#             image: aljazmc/node-debian:26.15.0-20261217
-#             # the checkout belongs to the user of the runner, and root of the container may write to it
-#             options: --user root
 #         timeout-minutes: 20
 #         steps:
 #             - uses: actions/checkout@v7
+#             - uses: actions/setup-node@v7
+#               with:
+#                   node-version: "26.15.0"
+#             # Node.js 25 and later come without corepack, which installs the yarn of package.json
+#             - run: |
+#                   npm install --global corepack@0.37.0
+#                   corepack enable
+#                   echo COREPACK_ENABLE_DOWNLOAD_PROMPT=0 >> "$GITHUB_ENV"
 #             - run: yarn install --no-immutable
 #             - name: Lint and check the formatting
 #               run: yarn l:all
