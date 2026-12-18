@@ -35,7 +35,7 @@ To try an extension, run `./project.sh watch <name>`, open `about:debugging#/run
 
 The CI is local only, run from the root with `gh act --trust-project-actrc` ([act](https://github.com/nektos/act)), never on GitHub. It reads `.actrc`; act ignores its container options, which mount the volume, without `--trust-project-actrc`. `.actrc`, which runs `.github/act/ci.yml` in `aljazmc/node-debian`. It lints, checks the types, builds every extension, lints it with web-ext, packs it and copies the zip into the `mozilla-monorepo-ci` Docker volume, under `build/`.
 
-`.github/workflows/` has the same for GitHub, commented out until the accounts on the websites are ready: `ci.yml` lints, checks the types, builds and packs on every push and pull request, `updates.yml` checks every Monday for vulnerable and newer packages, and `publish.yml` submits an extension to addons.mozilla.org with `web-ext sign`, by hand. The head of each file says what to set up first.
+`.github/workflows/` has the same for GitHub, commented out until the accounts on the websites are ready, but for the job `scripts` of `ci.yml`, which already runs ruff and ShellCheck: `ci.yml` lints, checks the types, builds and packs on every push and pull request, `updates.yml` checks every Monday for vulnerable and newer packages, and `publish.yml` submits an extension to addons.mozilla.org with `web-ext sign`, by hand. The head of each file says what to set up first.
 
 ## License
 

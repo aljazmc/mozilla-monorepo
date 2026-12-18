@@ -1,18 +1,32 @@
-# Commented out until the accounts are ready: remove the "# " at the start of every line to enable it.
+# Only the job scripts, ruff and ShellCheck, runs for now: remove the "# " at the start of the other lines to enable the rest.
 #
-# # On GitHub: lints, checks the types, builds, lints with web-ext and packs every extension, on
-# # each push to main and each pull request. The same as .github/act/ci.yml, which runs locally with act.
-# name: CI
+# On GitHub: lints, checks the types, builds, lints with web-ext and packs every extension, on
+# each push to main and each pull request. The same as .github/act/ci.yml, which runs locally with act.
+name: CI
+
+on:
+    push:
+        branches: [main]
+    pull_request:
+
+permissions:
+    contents: read
+
+jobs:
+    # the Python scripts that make assets, and the shell scripts: no account needed
+    scripts:
+        runs-on: ubuntu-latest
+        container:
+            image: aljazmc/actions-debian:13.8-20261217
+            # the checkout belongs to the user of the runner, and root of the container may write to it
+            options: --user root
+        timeout-minutes: 10
+        steps:
+            - uses: actions/checkout@v7
+            - run: ruff check
+            - run: ruff format --check
+            - run: shellcheck project.sh
 #
-# on:
-#     push:
-#         branches: [main]
-#     pull_request:
-#
-# permissions:
-#     contents: read
-#
-# jobs:
 #     check:
 #         runs-on: ubuntu-latest
 #         container:
