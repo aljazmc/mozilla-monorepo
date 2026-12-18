@@ -9,6 +9,7 @@
 ##                                the CI does: packages/<name>/web-ext-artifacts/*.zip
 ##   ./project.sh watch <name>    rebuild packages/<name>/dist/ on every change
 ##   ./project.sh yarn <args>     any yarn command, e.g. ./project.sh yarn wl:hello
+##   ./project.sh clean [-n]      remove the packages and the builds
 ##   ./project.sh shell           a shell in the container
 
 set -euo pipefail
@@ -27,6 +28,82 @@ yarn() {
     run yarn "$@"
 }
 
+clean() {
+
+    ## Removes the packages, Yarn's files, the builds and the packed
+    ## extensions, after stopping the containers: ./project.sh clean [-n], -n
+    ## listing them only; without -n it prints nothing unless something fails.
+    ## It works in the repository of this script whichever directory it runs
+    ## from, and removes only files git ignores and does not track, so never a
+    ## committed file, a secret or the editor's and Claude's files.
+    local dry=""
+    case "${1:-}" in
+        "") ;;
+        -n | --dry-run) dry=1 ;;
+        *)
+            echo "usage: ./project.sh clean [-n]" >&2
+            exit 1
+            ;;
+    esac
+
+    local root
+    root=$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")
+    cd "$root" || exit 1
+    if [[ "$(git rev-parse --show-toplevel 2> /dev/null)" != "$root" ]]; then
+        echo "clean: $root is not the root of a git repository, nothing removed" >&2
+        exit 1
+    fi
+
+    # whole folders, each only if git ignores it and tracks nothing in it
+    local folders=(node_modules .yarn/cache) folder
+    for folder in packages/*/dist packages/*/types packages/*/web-ext-artifacts packages/*/node_modules; do
+        if [[ -e "$folder" ]]; then
+            folders+=("$folder")
+        fi
+    done
+
+    # generated files anywhere else, by name
+    local files=() file
+    while IFS= read -r -d '' file; do
+        case "${file##*/}" in
+            *.tsbuildinfo | install-state.gz | yarn.lock)
+                files+=("$file")
+                ;;
+        esac
+    done < <(git ls-files -z --others --ignored --exclude-standard -- . "${folders[@]/#/:!:}")
+
+    local remove=()
+    for folder in "${folders[@]}"; do
+        [[ -e "$folder" ]] || continue
+        if ! git check-ignore -q "$folder/"; then
+            echo "clean: keeping $folder, git does not ignore it" >&2
+        elif [[ -n "$(git ls-files -- "$folder")" ]]; then
+            echo "clean: keeping $folder, git tracks files in it" >&2
+        else
+            remove+=("$folder")
+        fi
+    done
+    remove+=("${files[@]}")
+
+    if [[ -n "$dry" ]]; then
+        if docker info > /dev/null 2>&1; then
+            echo "would stop and remove the containers and the network"
+        fi
+        for file in "${remove[@]}"; do
+            echo "would remove $file"
+        done
+        return 0
+    fi
+
+    if docker info > /dev/null 2>&1; then
+        docker compose --progress quiet down --volumes --remove-orphans
+    fi
+    for file in "${remove[@]}"; do
+        rm -rf -- "$file"
+    done
+
+}
+
 case "${1:-}" in
     install) yarn install ;;
     check) yarn l:all && yarn ct:all ;;
@@ -39,6 +116,7 @@ case "${1:-}" in
         ;;
     yarn) shift; yarn "$@" ;;
     shell) run bash ;;
+    clean) shift; clean "$@" ;;
     *)
         sed -n '3,/^$/s/^## \{0,1\}//p' "$0"
         exit 1

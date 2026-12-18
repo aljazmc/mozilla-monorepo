@@ -24,8 +24,11 @@ Node and Yarn run in Docker, in [`aljazmc/node-debian`](https://hub.docker.com/r
                             # packages/<name>/web-ext-artifacts/<name>-<version>.zip
 ./project.sh watch hello    # rebuild packages/hello/dist/ on every change, until Ctrl-C
 ./project.sh yarn <args>    # any yarn command, e.g. ./project.sh yarn wl:hello
+./project.sh clean [-n]     # remove the packages and the builds (-n only lists it)
 ./project.sh shell          # a shell in the container
 ```
+
+`clean` removes only what git ignores and does not track, so never a committed file or a secret, works from whichever directory it is run, and prints nothing unless something fails.
 
 `docker-compose.yml` runs them as the host user on the repository, and keeps the packages in `.yarn/cache`.
 
