@@ -15,6 +15,7 @@ jobs:
             - run: yarn install --no-immutable
             - run: yarn l:all
             - run: yarn ct:all
+            - run: shellcheck project.sh .github/packages.sh
 
     build:
         needs: lint
@@ -36,8 +37,8 @@ jobs:
                   yarn b:all
                   yarn wl:all
                   yarn wp:all
-                  for extension in packages/*/; do
-                      extension=$(basename "$extension")
+                  # every extension, by the list of .github/packages.sh
+                  for extension in $(.github/packages.sh list); do
                       ls "packages/$extension/web-ext-artifacts/"*.zip
                       cp -v "packages/$extension/web-ext-artifacts/"*.zip /ci/build/
                   done

@@ -25,7 +25,7 @@ jobs:
               run: pipx install ruff==0.17.7
             - run: ruff check
             - run: ruff format --check
-            - run: shellcheck project.sh
+            - run: shellcheck project.sh .github/packages.sh
 #
 #     check:
 #         runs-on: ubuntu-latest
