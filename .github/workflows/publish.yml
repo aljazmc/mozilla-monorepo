@@ -109,9 +109,10 @@ jobs:
 #
 #             - name: Build, lint and pack the extension
 #               run: |
-#                   yarn workspace "@aljazmc/$PACKAGE" run build
-#                   yarn workspace "@aljazmc/$PACKAGE" run web-ext:lint
-#                   yarn workspace "@aljazmc/$PACKAGE" run web-ext:pack
+#                   # the root scripts b:, wl: and wp:<extension>: a workspace finds esbuild and web-ext of the root only so
+#                   yarn "b:$PACKAGE"
+#                   yarn "wl:$PACKAGE"
+#                   yarn "wp:$PACKAGE"
 #                   mkdir -p build
 #                   cp "packages/$PACKAGE/web-ext-artifacts/"*"-$VERSION.zip" "build/$PACKAGE-$VERSION.zip"
 #
