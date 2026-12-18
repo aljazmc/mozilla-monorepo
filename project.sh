@@ -3,7 +3,9 @@
 ## Node and Yarn of mozilla-monorepo, in Docker (aljazmc/node-debian, as in the CI):
 ##
 ##   ./project.sh install         install the packages
-##   ./project.sh check           lint, check the formatting and the types, as the CI does
+##   ./project.sh check [name]    lint, check the formatting and the types, and build, lint
+##                                with web-ext and pack every extension, or one, as the CI
+##                                and the release workflow do
 ##   ./project.sh fix             write the fixes of the linter and the formatter
 ##   ./project.sh build           build, lint with web-ext and pack every extension, as
 ##                                the CI does: packages/<name>/web-ext-artifacts/*.zip
@@ -26,6 +28,31 @@ run() {
 
 yarn() {
     run yarn "$@"
+}
+
+## check [package]: lints the repository and checks its formatting and types, the
+## tooling every extension shares, then builds every extension of
+## .github/packages.sh, or the one given, lints it with web-ext and packs it, as
+## the release workflow does
+check() {
+    local packages=() package
+    if [ -n "${1:-}" ]; then
+        .github/packages.sh path "$1" > /dev/null
+        packages=("$1")
+    else
+        mapfile -t packages < <(.github/packages.sh list)
+    fi
+    yarn l:all
+    yarn ct:all
+    for package in "${packages[@]}"; do
+        ## the root scripts b:, wl: and wp:<name>: a workspace finds esbuild and
+        ## web-ext of the root only so
+        yarn "b:$package"
+        yarn "wl:$package"
+        yarn "wp:$package"
+        test -s "packages/$package/web-ext-artifacts/"*"-$(.github/packages.sh version "$package").zip"
+        echo "$package: ok"
+    done
 }
 
 clean() {
@@ -106,7 +133,7 @@ clean() {
 
 case "${1:-}" in
     install) yarn install ;;
-    check) yarn l:all && yarn ct:all ;;
+    check) shift; check "$@" ;;
     fix) yarn lw:all ;;
     build) yarn b:all && yarn wl:all && yarn wp:all ;;
     watch)
