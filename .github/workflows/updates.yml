@@ -1,18 +1,30 @@
-# Commented out until the accounts are ready: remove the "# " at the start of every line to enable it.
+# Only the job lint, ShellCheck, runs for now: remove the "# " at the start of the other lines to enable the rest.
 #
 # # On GitHub, every Monday: fails if a package has a known vulnerability or a newer version.
-# name: Updates
+name: Updates
+
+on:
+    schedule:
+        - cron: "0 6 * * 1"
+    workflow_dispatch:
+
+permissions:
+    contents: read
+
+jobs:
+    # the shell scripts, with the ShellCheck of the runner, which GitHub updates: a newer one may warn of more
+    lint:
+        runs-on: ubuntu-latest
+        timeout-minutes: 10
+        permissions:
+            contents: read
+        steps:
+            - uses: actions/checkout@v7
+            # ShellCheck comes with the runner
+            - run: shellcheck project.sh
 #
-# on:
-#     schedule:
-#         - cron: "0 6 * * 1"
-#     workflow_dispatch:
-#
-# permissions:
-#     contents: read
-#
-# jobs:
 #     packages:
+#         needs: lint
 #         runs-on: ubuntu-latest
 #         timeout-minutes: 10
 #         steps:

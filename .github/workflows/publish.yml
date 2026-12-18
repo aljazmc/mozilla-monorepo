@@ -1,4 +1,4 @@
-# Commented out until the accounts are ready: remove the "# " at the start of every line to enable it.
+# Only the job lint, ShellCheck, runs for now: remove the "# " at the start of the other lines to enable the rest.
 #
 # # On GitHub, by hand (Actions → Publish → Run workflow): submits one extension to
 # # addons.mozilla.org for public listing, with web-ext sign
@@ -17,24 +17,36 @@
 # #
 # # It runs on GitHub's ubuntu-latest, with Node.js and yarn installed there; the local CI,
 # # .github/act/ci.yml, runs in aljazmc/node-debian.
-# name: Publish
+name: Publish
+
+on:
+    workflow_dispatch:
+        inputs:
+            extension:
+                description: The extension, a folder in packages/
+                required: true
+                default: hello
+
+permissions:
+    contents: read
+
+# one publication at a time
+concurrency: publish
+
+jobs:
+    # the shell scripts, as the local CI lints them, before anything is published
+    lint:
+        runs-on: ubuntu-latest
+        timeout-minutes: 10
+        permissions:
+            contents: read
+        steps:
+            - uses: actions/checkout@v7
+            # ShellCheck comes with the runner
+            - run: shellcheck project.sh
 #
-# on:
-#     workflow_dispatch:
-#         inputs:
-#             extension:
-#                 description: The extension, a folder in packages/
-#                 required: true
-#                 default: hello
-#
-# permissions:
-#     contents: read
-#
-# # one publication at a time
-# concurrency: publish
-#
-# jobs:
 #     amo:
+#         needs: lint
 #         runs-on: ubuntu-latest
 #         timeout-minutes: 30
 #         env:
