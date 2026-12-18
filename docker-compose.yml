@@ -5,7 +5,7 @@ name: mozilla-monorepo
 
 services:
     node:
-        image: aljazmc/node-debian:26.15.0-20261217
+        image: aljazmc/node-debian:26.15.0-20261217@sha256:42fc5441fdd133877610fce09da2e35891cb6c2f7eaf0cc1d9c27083d4af9da7
         user: "${HOST_UID:-1000}:${HOST_GID:-1000}"
         working_dir: /w
         environment:
