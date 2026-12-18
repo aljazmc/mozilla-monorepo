@@ -44,6 +44,10 @@ gh act --trust-project-actrc
 
 act reads `.actrc`, which runs `.github/act/ci.yml` in `aljazmc/node-debian`. Without `--trust-project-actrc`, act ignores the container options in `.actrc`, which mount the output volume. The workflow lints, checks the types, builds every extension, lints and packs it with web-ext, and copies the zip files to the `mozilla-monorepo-ci` Docker volume, under `build/`.
 
+## Naming conventions
+
+An extension's folder, `packages/<extension>`, is named in kebab case and is the workspace `@aljazmc/<extension>`; its Gecko `id` in `src/manifest.json` is `<extension>@aljazmc`, and the `version` there, the one addons.mozilla.org sees, is a semantic version. A release is tagged `<extension>-v<version>`, and its file is `<extension>-<version>.zip`, as `web-ext build` names it: for example, `hello-v0.0.1` and `hello-0.0.1.zip`.
+
 ## Releases
 
 Each extension is a package of its own: it is tested, versioned and released independently, while the tooling at the root is shared. `.github/packages.sh` defines the packages, the folders of `packages/`, versioned by their `src/manifest.json`, the version addons.mozilla.org sees, for the local CI and the release workflow alike:
